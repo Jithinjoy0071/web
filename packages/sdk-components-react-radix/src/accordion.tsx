@@ -14,7 +14,10 @@ import {
   Trigger,
   Content,
 } from "@radix-ui/react-accordion";
-import { getIndexWithinAncestorFromProps } from "@webstudio-is/sdk/runtime";
+import {
+  getIndexWithinAncestorFromProps,
+  getTagFromProps,
+} from "@webstudio-is/sdk/runtime";
 import { getClosestInstance, type Hook } from "@webstudio-is/react-sdk/runtime";
 
 export const Accordion = forwardRef<
@@ -47,10 +50,19 @@ export const AccordionItem = forwardRef<
   return <Item ref={ref} value={value ?? index ?? ""} {...props} />;
 });
 
-export const AccordionHeader: ForwardRefExoticComponent<
-  Omit<ComponentProps<typeof Header>, "asChild"> &
-    RefAttributes<HTMLHeadingElement>
-> = Header;
+const defaultTag = "h3";
+type Tag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+type Props = ComponentProps<typeof Header> & { tag?: Tag };
+export const AccordionHeader = forwardRef<HTMLHeadingElement, Props>(
+  ({ tag: legacyTag, ...props }, ref) => {
+    const Heading = getTagFromProps(props) ?? legacyTag ?? defaultTag;
+    return (
+      <Header asChild>
+        <Heading ref={ref} {...props} />
+      </Header>
+    );
+  }
+);
 
 export const AccordionTrigger: ForwardRefExoticComponent<
   Omit<ComponentProps<typeof Trigger>, "asChild"> &
